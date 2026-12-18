@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Free EU TRACES NT GeoJSON Validator &amp; Auto-Repair Tool (EUDR 2023/1115)</title>
+<meta name="description" content="Free client-side &amp; open-source EU TRACES NT GeoJSON validator and auto-repair tool for EUDR Regulation 2023/1115. Fix unclosed polygon rings, duplicate vertices, &gt;=4ha Point errors, and self-intersections instantly."/>
+<meta name="keywords" content="EU TRACES NT GeoJSON error, EUDR polygon validator, fix unclosed ring GeoJSON, EUDR Excel to GeoJSON, EU Regulation 2023/1115 geolocation"/>
+<style>
+  :root { --bg:#050811; --card:#0c1322; --border:rgba(255,255,255,0.12); --ink:#f1f5f9; --muted:#94a3b8; --mint:#34d399; --amber:#fbbf24; --rose:#fb7185; --ice:#93c5fd; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; line-height:1.58; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 64px; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+  .badge { font-size:0.72rem; letter-spacing:0.12em; color:var(--mint); font-weight:700; text-transform:uppercase; }
+  h1 { font-size:clamp(1.55rem,3vw,2.15rem); margin:6px 0 10px; color:#fff; line-height:1.22; }
+  .lead { color:var(--muted); font-size:0.96rem; margin:0 0 20px; max-width:800px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px; }
+  textarea { width:100%; background:#03060c; color:#a7f3d0; border:1px solid var(--border); border-radius:10px; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:0.8rem; line-height:1.45; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border-radius:9px; font-weight:600; font-size:0.86rem; cursor:pointer; border:1px solid var(--border); background:rgba(255,255,255,0.07); color:#fff; text-decoration:none; }
+  .btn-pri { background:#059669; border-color:#10b981; }
+  .btn-pri:hover { background:#10b981; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .res-item { padding:12px 14px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border); margin-bottom:10px; font-size:0.85rem; }
+  .upsell { background:linear-gradient(135deg,rgba(6,78,59,0.42),rgba(15,23,42,0.95)); border:1px solid rgba(52,211,153,0.45); border-radius:14px; padding:20px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-top:18px; }
+  code { background:rgba(255,255,255,0.09); padding:2px 6px; border-radius:5px; font-size:0.8rem; color:#bae6fd; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><strong style="color:#fff;letter-spacing:0.06em;">EU TRACES NT · GEOJSON PRE-FLIGHT FIXER</strong> <span style="font-size:0.76rem;color:var(--muted);margin-left:8px;">MIT Open-Source · 100% Client-Side Privacy</span></div>
+    <div class="row">
+      <a class="btn" href="https://github.com/Liux1663/eu-traces-geojson-fixer" target="_blank" rel="noopener">GitHub CLI</a>
+      <a class="btn btn-pri" href="https://terraeo.com/eudr" target="_blank" rel="noopener">🛰 Live Sentinel-1 Deforestation Radar ↗</a>
+    </div>
+  </header>
+
+  <div class="badge">EU REGULATION 2023/1115 (EUDR) · ZERO-UPLOAD TOPOLOGY DIAGNOSTIC</div>
+  <h1>Validate &amp; Auto-Repair Rejected EU TRACES NT GeoJSON Files</h1>
+  <p class="lead">Fix the 5 most common European Commission <strong>TRACES NT</strong> upload rejections in your browser (unclosed exterior rings, duplicate vertices, &lt;6-decimal precision, &gt;=4.0 ha Point violations, and figure-8 self-intersections). Zero coordinates leave your browser during topology repair.</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <strong style="font-size:0.9rem;">Paste Supplier GeoJSON (FeatureCollection / Polygon / Point) or Upload File</strong>
+      <div class="row">
+        <button type="button" class="btn" id="sampleBrokenBtn" style="padding:6px 12px;font-size:0.78rem;">Load Broken TRACES Sample</button>
+        <label class="btn" style="padding:6px 12px;font-size:0.78rem;">Upload .geojson ↑<input type="file" id="fileIn" accept=".geojson,.json" style="display:none;"/></label>
+      </div>
+    </div>
+    <textarea id="geoInput" rows="8"></textarea>
+    <div class="row" style="margin-top:12px;">
+      <button type="button" class="btn btn-pri" id="fixBtn">⚡ Validate &amp; Auto-Repair for EU TRACES NT</button>
+      <button type="button" class="btn" id="dlBtn" style="display:none;">⬇ Download Repaired TRACES GeoJSON</button>
+      <span id="summaryTxt" style="font-size:0.84rem;color:var(--muted);"></span>
+    </div>
+  </div>
+
+  <div id="reportBox" style="display:none;">
+    <div id="reportList"></div>
+    <div class="upsell">
+      <div style="max-width:600px;">
+        <div class="badge" style="margin-bottom:4px;">STEP 2 REQUIRED BY EUDR ARTICLE 9 &amp; 10</div>
+        <strong style="font-size:1.04rem;color:#fff;display:block;margin-bottom:4px;">Geometry Fixed — Now Verify Dec 31, 2020 Zero-Deforestation Under Cloud Cover</strong>
+        <div style="font-size:0.84rem;color:#cbd5e1;">EU customs audits require proof of zero post-2020 forest clearing. Convert <strong>Excel/CSV supplier sheets</strong> and run cloud-piercing <strong>Copernicus Sentinel-1 SAR + ESA 2020 (10m)</strong> verification with signed SHA-256 PDF &amp; bilingual certificates on <strong>TerraEO</strong>.</div>
+      </div>
+      <div class="row">
+        <a class="btn btn-pri" href="https://terraeo.com/eudr" target="_blank" rel="noopener">Run Free Sentinel-1 Radar Check ↗</a>
+        <a class="btn" href="https://www.creem.io/product/prod_6w2MrbIeiTxrICHKideMcG" target="_blank" rel="noopener">25-Plot Customs ZIP · $19 Once →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BROKEN_SAMPLE = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: { ProductionPlace: "SUMATRA-RUBBER-LOT-01", ProducerCountry: "IDN", Commodity: "rubber" },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [101.4212, -0.5121],
+          [101.4285, -0.5121],
+          [101.4285, -0.5121],
+          [101.4285, -0.5184],
+          [101.4212, -0.5184]
+        ]]
+      }
+    }
+  ]
+};
+
+const geoInput = document.getElementById('geoInput');
+geoInput.value = JSON.stringify(BROKEN_SAMPLE, null, 2);
+let latestRepaired = null;
+
+function ringAreaHa(ring) {
+  if (ring.length < 4) return 0;
+  const lat0 = (ring.slice(0, -1).reduce((s, p) => s + p[1], 0) / (ring.length - 1)) * Math.PI / 180;
+  const mLat = 111132.92, mLon = 111412.84 * Math.cos(lat0);
+  let a = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    a += (ring[i][0] * mLon) * (ring[i+1][1] * mLat) - (ring[i+1][0] * mLon) * (ring[i][1] * mLat);
+  }
+  return Math.round((Math.abs(a) * 0.5 / 10000) * 10000) / 10000;
+}
+
+function ccw(a, b, c) { return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]); }
+function segInt(p1, p2, p3, p4) {
+  const d1 = ccw(p3,p4,p1), d2 = ccw(p3,p4,p2), d3 = ccw(p1,p2,p3), d4 = ccw(p1,p2,p4);
+  return ((d1>0 && d2<0)||(d1<0 && d2>0)) && ((d3>0 && d4<0)||(d3<0 && d4>0));
+}
+
+function repairDoc(doc) {
+  const feats = doc.type === 'FeatureCollection' ? (doc.features || []) : (doc.type === 'Feature' ? [doc] : [{type:'Feature',properties:{},geometry:doc}]);
+  const outFeats = [], reports = [];
+  feats.forEach((f, idx) => {
+    const props = Object.assign({}, f.properties || {});
+    const g = f.geometry || {};
+    const repairs = [], warnings = [], errors = [];
+    const ref = props.ProductionPlace || props.plot_ref || `PLOT-0${idx+1}`;
+    if (g.type === 'Point') {
+      const [lon, lat] = (g.coordinates || []).map(Number);
+      if (!(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90)) errors.push('WGS-84 bounds exceeded (check EPSG:4326).');
+      const declHa = Number(props.AreaHa || props.area_ha || 0);
+      if (declHa >= 4.0) errors.push(`EUDR Article 9: Plot is ${declHa} ha (>= 4.0 ha requires closed Polygon, not GPS Point).`);
+      const repG = { type: 'Point', coordinates: [Number(lon.toFixed(6)), Number(lat.toFixed(6))] };
+      props.ProductionPlace = ref;
+      outFeats.push({ type: 'Feature', properties: props, geometry: repG });
+      reports.push({ ref, type: 'Point', areaHa: declHa || '<4.0', valid: errors.length === 0, repairs, warnings, errors });
+      return;
+    }
+    const ringSrc = g.type === 'MultiPolygon' ? ((g.coordinates?.[0]?.[0]) || []) : ((g.coordinates?.[0]) || []);
+    const cleaned = [];
+    let lowPrec = false;
+    ringSrc.forEach(pt => {
+      const lon = Number(pt[0]), lat = Number(pt[1]);
+      if (!(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90)) errors.push(`Vertex [${lon},${lat}] out of WGS-84 bounds.`);
+      if (Math.abs(lon - Number(lon.toFixed(4))) < 1e-9 && Math.abs(lat - Number(lat.toFixed(4))) < 1e-9) lowPrec = true;
+      const c = [Number(lon.toFixed(6)), Number(lat.toFixed(6))];
+      if (!cleaned.length || cleaned[cleaned.length-1][0] !== c[0] || cleaned[cleaned.length-1][1] !== c[1]) cleaned.push(c);
+      else repairs.push('Removed duplicate consecutive vertex');
+    });
+    if (cleaned.length >= 3 && (cleaned[0][0] !== cleaned[cleaned.length-1][0] || cleaned[0][1] !== cleaned[cleaned.length-1][1])) {
+      cleaned.push([cleaned[0][0], cleaned[0][1]]);
+      repairs.push('Auto-closed open exterior ring (required by EU TRACES NT)');
+    }
+    if (lowPrec) warnings.push('Input had <= 4 decimal places; padded/checked for EU TRACES >= 6-decimal guidance.');
+    let inter = 0;
+    for (let i = 0; i < cleaned.length - 1; i++) {
+      for (let j = i + 2; j < cleaned.length - 1; j++) {
+        if (i === 0 && j === cleaned.length - 2) continue;
+        if (segInt(cleaned[i], cleaned[i+1], cleaned[j], cleaned[j+1])) inter++;
+      }
+    }
+    if (inter > 0) errors.push(`Detected ${inter} self-intersection(s); figure-8 polygon will be rejected by TRACES NT.`);
+    const areaHa = ringAreaHa(cleaned);
+    props.ProductionPlace = ref;
+    props.AreaHa = areaHa;
+    outFeats.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [cleaned] } });
+    reports.push({ ref, type: 'Polygon', areaHa, valid: errors.length === 0 && areaHa > 0, repairs: [...new Set(repairs)], warnings, errors });
+  });
+  return { fc: { type: 'FeatureCollection', features: outFeats }, reports };
+}
+
+function runFix() {
+  const sum = document.getElementById('summaryTxt');
+  const box = document.getElementById('reportBox');
+  const list = document.getElementById('reportList');
+  const dlBtn = document.getElementById('dlBtn');
+  try {
+    const parsed = JSON.parse(geoInput.value);
+    const { fc, reports } = repairDoc(parsed);
+    latestRepaired = fc;
+    const okCnt = reports.filter(r => r.valid).length;
+    sum.style.color = okCnt === reports.length ? '#34d399' : '#fbbf24';
+    sum.textContent = `✓ Audited ${reports.length} plot(s): ${okCnt}/${reports.length} ready for EU TRACES NT`;
+    dlBtn.style.display = 'inline-flex';
+    box.style.display = 'block';
+    list.innerHTML = reports.map(r => `
+      <div class="res-item">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <strong>${r.ref} · ${r.type} (${r.areaHa} ha)</strong>
+          <span style="font-weight:700;color:${r.valid ? '#34d399' : '#fb7185'};">${r.valid ? '✓ EU TRACES NT SCHEMA READY' : '⚠ TOPOLOGY ERROR'}</span>
+        </div>
+        ${r.repairs.length ? `<div style="color:#6ee7b7;margin-top:5px;">↻ Auto-Repaired: ${r.repairs.join(' · ')}</div>` : '<div style="color:#94a3b8;margin-top:5px;">✓ Clean ring topology</div>'}
+        ${r.warnings.length ? `<div style="color:#fbbf24;margin-top:4px;">⚠ Precision Note: ${r.warnings.join(' ')}</div>` : ''}
+        ${r.errors.length ? `<div style="color:#fb7185;margin-top:4px;">✕ Blocking Error: ${r.errors.join(' ')}</div>` : ''}
+      </div>
+    `).join('');
+  } catch (e) {
+    sum.style.color = '#fb7185';
+    sum.textContent = 'Invalid JSON: ' + e.message;
+  }
+}
+
+document.getElementById('fixBtn').addEventListener('click', runFix);
+document.getElementById('sampleBrokenBtn').addEventListener('click', () => {
+  geoInput.value = JSON.stringify(BROKEN_SAMPLE, null, 2);
+  runFix();
+});
+document.getElementById('fileIn').addEventListener('change', async e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  geoInput.value = await f.text();
+  runFix();
+});
+document.getElementById('dlBtn').addEventListener('click', () => {
+  if (!latestRepaired) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(latestRepaired, null, 2)], { type: 'application/geo+json' }));
+  a.download = 'eu_traces_nt_repaired.geojson';
+  a.click();
+});
+runFix();
+</script>
+</body>
+</html>

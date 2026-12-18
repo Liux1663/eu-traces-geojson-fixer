@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eu-traces-geojson-fixer"
+version = "1.0.0"
+description = "Zero-dependency RFC-7946 GeoJSON validator & auto-repair CLI for European Commission TRACES NT (EU EUDR Regulation 2023/1115)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [{name = "TerraEO", email = "support@terraeo.com"}]
+keywords = ["eudr", "traces-nt", "geojson", "deforestation", "eu-compliance", "gis", "sentinel-1"]
+
+[project.urls]
+Homepage = "https://liux1663.github.io/eu-traces-geojson-fixer/"
+"Live Sentinel-1 EUDR Radar" = "https://terraeo.com/eudr"
+Repository = "https://github.com/Liux1663/eu-traces-geojson-fixer"
+
+[project.scripts]
+traces-fixer = "traces_fixer:main"
