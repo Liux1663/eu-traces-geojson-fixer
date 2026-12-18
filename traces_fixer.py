@@ -80,14 +80,25 @@ def repair_feature_geometry(geom: Dict[str, Any], declared_area_ha: float = 0.0)
         raise ValueError(f"Unsupported geometry type for EU TRACES NT: {gtype}")
 
     rings = geom.get("coordinates") or []
-    outer = (rings[0][0] if rings and rings[0] else []) if gtype == "MultiPolygon" else (rings[0] if rings else [])
+    if gtype == "MultiPolygon":
+        outer = rings[0][0] if rings and rings[0] else []
+        if rings and len(rings[0]) > 1:
+            repairs.append(f"Stripped {len(rings[0]) - 1} internal hole ring(s) (EU TRACES NT rejects doughnut polygons)")
+    else:
+        outer = rings[0] if rings else []
+        if len(rings) > 1:
+            repairs.append(f"Stripped {len(rings) - 1} internal hole ring(s) (EU TRACES NT rejects doughnut polygons)")
     if len(outer) < 3:
         raise ValueError("Polygon exterior ring requires at least 3 distinct vertices.")
 
     cleaned: List[List[float]] = []
     low_prec = False
+    swapped_cnt = 0
     for pt in outer:
         lon, lat = float(pt[0]), float(pt[1])
+        if abs(lat) > 90 and abs(lon) <= 90 and abs(lat) <= 180:
+            lon, lat = lat, lon
+            swapped_cnt += 1
         if not (-180 <= lon <= 180 and -90 <= lat <= 90):
             errors.append(f"Out-of-bounds WGS-84 vertex [{lon}, {lat}]. Reproject to EPSG:4326.")
         if abs(lon - round(lon, 4)) < 1e-9 and abs(lat - round(lat, 4)) < 1e-9:
@@ -97,6 +108,8 @@ def repair_feature_geometry(geom: Dict[str, Any], declared_area_ha: float = 0.0)
             cleaned.append(c)
         else:
             repairs.append("Removed duplicate consecutive vertex")
+    if swapped_cnt > 0:
+        repairs.append(f"Auto-swapped {swapped_cnt} inverted [lat, lon] vertex pair(s) to WGS-84 [lon, lat]")
 
     if cleaned[0] != cleaned[-1]:
         cleaned.append(cleaned[0])

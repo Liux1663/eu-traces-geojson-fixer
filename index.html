@@ -133,17 +133,21 @@ function repairDoc(doc) {
       reports.push({ ref, type: 'Point', areaHa: declHa || '<4.0', valid: errors.length === 0, repairs, warnings, errors });
       return;
     }
-    const ringSrc = g.type === 'MultiPolygon' ? ((g.coordinates?.[0]?.[0]) || []) : ((g.coordinates?.[0]) || []);
+    const ringsAll = g.type === 'MultiPolygon' ? (g.coordinates?.[0] || []) : (g.coordinates || []);
+    if (ringsAll.length > 1) repairs.push(`Stripped ${ringsAll.length - 1} internal hole ring(s) (EU TRACES NT rejects doughnut polygons)`);
+    const ringSrc = ringsAll[0] || [];
     const cleaned = [];
-    let lowPrec = false;
+    let lowPrec = false, swappedCnt = 0;
     ringSrc.forEach(pt => {
-      const lon = Number(pt[0]), lat = Number(pt[1]);
+      let lon = Number(pt[0]), lat = Number(pt[1]);
+      if (Math.abs(lat) > 90 && Math.abs(lon) <= 90 && Math.abs(lat) <= 180) { const tmp = lon; lon = lat; lat = tmp; swappedCnt++; }
       if (!(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90)) errors.push(`Vertex [${lon},${lat}] out of WGS-84 bounds.`);
       if (Math.abs(lon - Number(lon.toFixed(4))) < 1e-9 && Math.abs(lat - Number(lat.toFixed(4))) < 1e-9) lowPrec = true;
       const c = [Number(lon.toFixed(6)), Number(lat.toFixed(6))];
       if (!cleaned.length || cleaned[cleaned.length-1][0] !== c[0] || cleaned[cleaned.length-1][1] !== c[1]) cleaned.push(c);
       else repairs.push('Removed duplicate consecutive vertex');
     });
+    if (swappedCnt > 0) repairs.push(`Auto-swapped ${swappedCnt} inverted [lat, lon] vertex pair(s) to WGS-84 [lon, lat]`);
     if (cleaned.length >= 3 && (cleaned[0][0] !== cleaned[cleaned.length-1][0] || cleaned[0][1] !== cleaned[cleaned.length-1][1])) {
       cleaned.push([cleaned[0][0], cleaned[0][1]]);
       repairs.push('Auto-closed open exterior ring (required by EU TRACES NT)');
