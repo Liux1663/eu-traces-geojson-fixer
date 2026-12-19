@@ -25,8 +25,9 @@ python traces_fixer.py supplier_plots.geojson -o traces_ready.geojson
 
 Fixing GeoJSON topology is Step 1. Under **EUDR Articles 9 & 10**, EU operators must also retain 5-year evidence of **zero post-2020 deforestation** — even over tropical origins (Indonesia, Malaysia, Brazil, Vietnam, Côte d'Ivoire) with 70%+ cloud cover:
 
-- **[TerraEO Live EUDR Radar Workbench](https://terraeo.com/eudr)**: Fuses cloud-penetrating **Copernicus Sentinel-1 C-Band SAR** with **10m ESA WorldCover 2020** baselines, converts raw supplier Excel/CSV sheets into clean TRACES `FeatureCollection` files, segregates high-risk plots, and exports signed SHA-256 PDF + bilingual audit dossiers.
-- **[QGIS 3.22+ Desktop Plugin](https://github.com/Liux1663/terraeo-qgis-plugin)** · **[Python SDK](https://github.com/Liux1663/terraeo-python-sdk)** · **[Claude/Cursor MCP Server](https://github.com/Liux1663/terraeo-mcp)**
+- **[TerraEO Live EUDR Radar Workbench](https://terraeo.com/eudr)** ([中文版工作台](https://terraeo.com/eudr?lang=zh)): Fuses cloud-penetrating **Copernicus Sentinel-1 C-Band SAR** with **10m ESA WorldCover 2020** baselines, converts raw supplier Excel/CSV/KML sheets into clean TRACES `FeatureCollection` files, segregates high-risk plots, and exports signed SHA-256 5-file customs ZIP packages (`$19` one-time per 25-plot shipment, zero subscription).
+- **[24-Hour Engineer Concierge (`$199/shipment`)](https://terraeo.com/concierge)**: Email messy supplier spreadsheets or KML folders -> receive a verified TRACES NT-ready 5-file customs ZIP within 24 hours.
+- **[White-Label Agency / Broker Sample Dossier](https://terraeo.com/sample-dossier?corridor=eu_customs&lang=en)** · **[QGIS 3.22+ Desktop Plugin](https://github.com/Liux1663/terraeo-qgis-plugin)** · **[Python SDK](https://github.com/Liux1663/terraeo-python-sdk)** · **[Claude/Cursor MCP Server](https://github.com/Liux1663/terraeo-mcp)**
 
 ## License
 
